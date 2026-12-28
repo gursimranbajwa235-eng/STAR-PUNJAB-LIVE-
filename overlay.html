@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAR PUNJAB LIVE — OBS Overlay</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,sans-serif;color:white}
+#board{position:absolute;top:4%;left:50%;transform:translateX(-50%);min-width:620px;max-width:900px;background:linear-gradient(110deg,#061c31ee,#073d4fee);border:2px solid #27d9e9;border-radius:14px;box-shadow:0 6px 25px #0008;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.team{width:35%;font-size:25px;font-weight:900;text-align:center;text-transform:uppercase;text-shadow:0 2px 4px #000}.center{text-align:center;min-width:160px}.score{font-size:48px;font-weight:1000;letter-spacing:4px;color:#fff}.clock{font-size:17px;color:#ffd34e;font-weight:bold}.period{font-size:11px;color:#a9f5ff;letter-spacing:2px}
+#penalty{position:absolute;top:17%;left:50%;transform:translateX(-50%);display:flex;gap:25px;background:#07182de8;border:1px solid #f6c84a;border-radius:10px;padding:9px 18px;font-size:15px;align-items:center}
+.penTeam{min-width:190px;text-align:center}.penName{font-weight:bold;color:#ffd34e;margin-bottom:5px}.dots{display:flex;justify-content:center;gap:5px}.dot{width:13px;height:13px;border-radius:50%;background:#52677a;border:1px solid #c1d0dc}.dot.goal{background:#24d69b;border-color:#24d69b}.dot.miss{background:#e04e5b;border-color:#e04e5b}
+#ticker{position:absolute;left:0;right:0;bottom:3%;display:flex;flex-direction:column;gap:5px;padding:0 4%}
+.line{height:34px;background:linear-gradient(90deg,#06192bea,#073c55ee);border-left:3px solid #19d5e7;border-right:3px solid #19d5e7;border-radius:7px;display:flex;align-items:center;overflow:hidden;box-shadow:0 2px 8px #0006}
+.badge{flex:0 0 auto;background:#f5c943;color:#081525;font-size:13px;font-weight:900;padding:8px 13px;min-width:70px;text-align:center}
+.badge.right{background:#1bd0dd}.scroll{white-space:nowrap;overflow:hidden;flex:1;font-weight:bold;font-size:17px;letter-spacing:.4px}.scroll span{display:inline-block;padding-left:100%;animation:move 22s linear infinite}
+@keyframes move{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+#brand{position:absolute;top:1.5%;right:2%;font-size:15px;letter-spacing:2px;color:#b9f8ff;font-weight:900;text-shadow:0 2px 4px #000}
+@media(max-width:800px){#board{min-width:520px}.team{font-size:19px}.score{font-size:38px}}
+</style></head><body>
+<div id="brand">STAR PUNJAB LIVE</div>
+<div id="board"><div class="team" id="nameA">TEAM A</div><div class="center"><div class="period" id="period">1ST HALF</div><div class="score"><span id="scoreA">0</span> : <span id="scoreB">0</span></div><div class="clock" id="clock">00:00</div></div><div class="team" id="nameB">TEAM B</div></div>
+<div id="penalty"><div class="penTeam"><div class="penName" id="pNameA">TEAM A</div><div class="dots" id="dotsA"></div></div><b style="color:#ffd34e">PENALTIES</b><div class="penTeam"><div class="penName" id="pNameB">TEAM B</div><div class="dots" id="dotsB"></div></div></div>
+<div id="ticker"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+// controller.html ਵਾਲਾ ਹੀ Firebase config ਇੱਥੇ ਵੀ ਪਾਓ।
+const firebaseConfig={apiKey:"PASTE_API_KEY",authDomain:"PASTE_PROJECT_ID.firebaseapp.com",databaseURL:"https://PASTE_PROJECT_ID-default-rtdb.firebaseio.com",projectId:"PASTE_PROJECT_ID",storageBucket:"PASTE_PROJECT_ID.appspot.com",messagingSenderId:"PASTE_MESSAGING_SENDER_ID",appId:"PASTE_APP_ID"};
+const defaults={teamA:"TEAM A",teamB:"TEAM B",scoreA:0,scoreB:0,clockSeconds:0,clockRunning:false,period:"1ST HALF",penA:Array(11).fill(0),penB:Array(11).fill(0),lines:[],showBoard:true,showPenalty:true,showTicker:true};
+const $=id=>document.getElementById(id);const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function dots(id,arr){$(id).innerHTML="";arr.forEach(v=>{const d=document.createElement("i");d.className="dot "+(v===1?"goal":v===2?"miss":"");$(id).appendChild(d)})}
+function safeText(el,text){el.textContent=text||""}
+function render(d){d={...defaults,...(d||{})};safeText($("nameA"),d.teamA);safeText($("nameB"),d.teamB);safeText($("pNameA"),d.teamA);safeText($("pNameB"),d.teamB);safeText($("scoreA"),d.scoreA);safeText($("scoreB"),d.scoreB);safeText($("period"),d.period);safeText($("clock"),fmt(d.clockSeconds));$("board").style.display=d.showBoard?"flex":"none";$("penalty").style.display=d.showPenalty?"flex":"none";$("ticker").style.display=d.showTicker?"flex":"none";dots("dotsA",d.penA);dots("dotsB",d.penB);
+const t=$("ticker");t.innerHTML="";(d.lines||[]).forEach(l=>{if(!l.show)return;const row=document.createElement("div");row.className="line";if(l.badges&&l.left){const b=document.createElement("div");b.className="badge";b.textContent=l.left;row.appendChild(b)}const sc=document.createElement("div");sc.className="scroll";const span=document.createElement("span");span.textContent=l.text||"";sc.appendChild(span);row.appendChild(sc);if(l.badges&&l.right){const b=document.createElement("div");b.className="badge right";b.textContent=l.right;row.appendChild(b)}t.appendChild(row)})}
+try{const app=initializeApp(firebaseConfig);const db=getDatabase(app);onValue(ref(db,"scoreboard"),s=>render(s.val()),e=>console.error(e));}catch(e){console.error("Firebase config error",e)}
+</script></body></html>
