@@ -106,8 +106,4 @@ $("saveNames").onclick=()=>save({teamA:$("teamA").value.trim()||"TEAM A",teamB:$
 $("resetScore").onclick=()=>{if(confirm("ਦੋਵੇਂ ਟੀਮਾਂ ਦਾ ਸਕੋਰ 0 ਕਰਨਾ ਹੈ?"))save({scoreA:0,scoreB:0})};
 $("period").onchange=()=>save({period:$("period").value});
 $("applyClock").onclick=()=>save({clockSeconds:Math.max(0,Number($("clockStart").value)||0)*60,clockRunning:false});
-$("start").onclick=()=>save({clockRunning:true});$("pause").onclick=()=>save({clockRunning:false});$("resetClock").onclick=()=>save({clockRunning:false,clockSeconds:0});
-function startLocalClock(){let last=Date.now();clockTimer=setInterval(()=>{const now=Date.now(),delta=Math.floor((now-last)/1000);if(delta>0){last=now;const next=(latest.clockSeconds||0)+delta;latest.clockSeconds=next;$("clock").textContent=fmt(next);save({clockSeconds:next})}},1000)}
-$("resetA").onclick=()=>save({penA:Array(11).fill(0)});$("resetB").onclick=()=>save({penB:Array(11).fill(0)});
-["showBoard","showPenalty","showTicker"].forEach(k=>$(k).onchange=()=>save({[k]:$(k).checked}));
-</script></body></html>
+$("start").onclick=()=>save({clockRunning:true});$("pause").onclick=()=>save({clockRunning:false});$("resetClock").onclick=()=>save({clockRunning:false
