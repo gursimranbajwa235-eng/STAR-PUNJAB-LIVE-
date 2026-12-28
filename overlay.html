@@ -1,34 +1,57 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STAR PUNJAB LIVE — OBS Overlay</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,sans-serif;color:white}
-#board{position:absolute;top:4%;left:50%;transform:translateX(-50%);min-width:620px;max-width:900px;background:linear-gradient(110deg,#061c31ee,#073d4fee);border:2px solid #27d9e9;border-radius:14px;box-shadow:0 6px 25px #0008;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
-.team{width:35%;font-size:25px;font-weight:900;text-align:center;text-transform:uppercase;text-shadow:0 2px 4px #000}.center{text-align:center;min-width:160px}.score{font-size:48px;font-weight:1000;letter-spacing:4px;color:#fff}.clock{font-size:17px;color:#ffd34e;font-weight:bold}.period{font-size:11px;color:#a9f5ff;letter-spacing:2px}
-#penalty{position:absolute;top:17%;left:50%;transform:translateX(-50%);display:flex;gap:25px;background:#07182de8;border:1px solid #f6c84a;border-radius:10px;padding:9px 18px;font-size:15px;align-items:center}
-.penTeam{min-width:190px;text-align:center}.penName{font-weight:bold;color:#ffd34e;margin-bottom:5px}.dots{display:flex;justify-content:center;gap:5px}.dot{width:13px;height:13px;border-radius:50%;background:#52677a;border:1px solid #c1d0dc}.dot.goal{background:#24d69b;border-color:#24d69b}.dot.miss{background:#e04e5b;border-color:#e04e5b}
-#ticker{position:absolute;left:0;right:0;bottom:3%;display:flex;flex-direction:column;gap:5px;padding:0 4%}
-.line{height:34px;background:linear-gradient(90deg,#06192bea,#073c55ee);border-left:3px solid #19d5e7;border-right:3px solid #19d5e7;border-radius:7px;display:flex;align-items:center;overflow:hidden;box-shadow:0 2px 8px #0006}
-.badge{flex:0 0 auto;background:#f5c943;color:#081525;font-size:13px;font-weight:900;padding:8px 13px;min-width:70px;text-align:center}
-.badge.right{background:#1bd0dd}.scroll{white-space:nowrap;overflow:hidden;flex:1;font-weight:bold;font-size:17px;letter-spacing:.4px}.scroll span{display:inline-block;padding-left:100%;animation:move 22s linear infinite}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:Arial,sans-serif;color:#fff}
+#board{position:absolute;top:5.5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;min-width:650px;padding:13px 24px;background:linear-gradient(110deg,#06182beF,#102f4bee,#06182bef);border:2px solid #27d8e8;border-radius:14px;box-shadow:0 5px 20px #0008}
+.team{width:210px;text-align:center;font-weight:900;font-size:26px;text-transform:uppercase;text-shadow:0 2px 5px #000}.score{font-size:48px;font-weight:900;color:#ffcf45;min-width:48px;text-align:center}.mid{text-align:center;min-width:110px}.clock{font-size:24px;font-weight:900}.period{font-size:12px;color:#9debf5;margin-top:3px}
+#penalty{position:absolute;top:17%;left:50%;transform:translateX(-50%);display:flex;gap:18px;padding:10px 18px;background:#06182bdc;border:1px solid #3a6687;border-radius:10px}
+.penTeam{min-width:190px;text-align:center}.penName{font-weight:bold;color:#ffcf45;margin-bottom:7px}.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.dot{width:16px;height:16px;border-radius:50%;background:#62758a;border:1px solid #d9e7f2}.dot.g{background:#19d18a}.dot.m{background:#ed455b}
+#ticker{position:absolute;bottom:5%;left:0;width:100%;display:flex;flex-direction:column;gap:7px;padding:0 3%}
+.line{height:38px;display:flex;align-items:center;overflow:hidden;background:linear-gradient(90deg,#06182bf2,#102f4bf2,#06182bf2);border:1px solid #20cddd;border-radius:6px;box-shadow:0 3px 10px #0008}
+.badge{height:100%;min-width:105px;padding:0 13px;display:flex;align-items:center;justify-content:center;background:#ffcf45;color:#071426;font-weight:900;font-size:15px;white-space:nowrap}
+.badge.right{background:#19d3e6}.scroll{flex:1;overflow:hidden;white-space:nowrap}.scroll span{display:inline-block;padding-left:100%;font-size:18px;font-weight:700;animation:move 22s linear infinite}
 @keyframes move{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-#brand{position:absolute;top:1.5%;right:2%;font-size:15px;letter-spacing:2px;color:#b9f8ff;font-weight:900;text-shadow:0 2px 4px #000}
-@media(max-width:800px){#board{min-width:520px}.team{font-size:19px}.score{font-size:38px}}
+@media(max-width:900px){#board{min-width:560px;gap:12px;padding:10px 14px}.team{width:170px;font-size:20px}.score{font-size:38px}.badge{min-width:80px;font-size:12px}.scroll span{font-size:15px}}
+.hide{display:none!important}
 </style></head><body>
-<div id="brand">STAR PUNJAB LIVE</div>
-<div id="board"><div class="team" id="nameA">TEAM A</div><div class="center"><div class="period" id="period">1ST HALF</div><div class="score"><span id="scoreA">0</span> : <span id="scoreB">0</span></div><div class="clock" id="clock">00:00</div></div><div class="team" id="nameB">TEAM B</div></div>
-<div id="penalty"><div class="penTeam"><div class="penName" id="pNameA">TEAM A</div><div class="dots" id="dotsA"></div></div><b style="color:#ffd34e">PENALTIES</b><div class="penTeam"><div class="penName" id="pNameB">TEAM B</div><div class="dots" id="dotsB"></div></div></div>
+<div id="board"><div class="team" id="teamA">TEAM A</div><div class="score" id="scoreA">0</div><div class="mid"><div class="clock" id="clock">00:00</div><div class="period" id="period">1ST HALF</div></div><div class="score" id="scoreB">0</div><div class="team" id="teamB">TEAM B</div></div>
+<div id="penalty"><div class="penTeam"><div class="penName" id="penNameA">TEAM A</div><div class="dots" id="dotsA"></div></div><div class="penTeam"><div class="penName" id="penNameB">TEAM B</div><div class="dots" id="dotsB"></div></div></div>
 <div id="ticker"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-// controller.html ਵਾਲਾ ਹੀ Firebase config ਇੱਥੇ ਵੀ ਪਾਓ।
-const firebaseConfig={apiKey:"PASTE_API_KEY",authDomain:"PASTE_PROJECT_ID.firebaseapp.com",databaseURL:"https://PASTE_PROJECT_ID-default-rtdb.firebaseio.com",projectId:"PASTE_PROJECT_ID",storageBucket:"PASTE_PROJECT_ID.appspot.com",messagingSenderId:"PASTE_MESSAGING_SENDER_ID",appId:"PASTE_APP_ID"};
-const defaults={teamA:"TEAM A",teamB:"TEAM B",scoreA:0,scoreB:0,clockSeconds:0,clockRunning:false,period:"1ST HALF",penA:Array(11).fill(0),penB:Array(11).fill(0),lines:[],showBoard:true,showPenalty:true,showTicker:true};
-const $=id=>document.getElementById(id);const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-function dots(id,arr){$(id).innerHTML="";arr.forEach(v=>{const d=document.createElement("i");d.className="dot "+(v===1?"goal":v===2?"miss":"");$(id).appendChild(d)})}
-function safeText(el,text){el.textContent=text||""}
-function render(d){d={...defaults,...(d||{})};safeText($("nameA"),d.teamA);safeText($("nameB"),d.teamB);safeText($("pNameA"),d.teamA);safeText($("pNameB"),d.teamB);safeText($("scoreA"),d.scoreA);safeText($("scoreB"),d.scoreB);safeText($("period"),d.period);safeText($("clock"),fmt(d.clockSeconds));$("board").style.display=d.showBoard?"flex":"none";$("penalty").style.display=d.showPenalty?"flex":"none";$("ticker").style.display=d.showTicker?"flex":"none";dots("dotsA",d.penA);dots("dotsB",d.penB);
-const t=$("ticker");t.innerHTML="";(d.lines||[]).forEach(l=>{if(!l.show)return;const row=document.createElement("div");row.className="line";if(l.badges&&l.left){const b=document.createElement("div");b.className="badge";b.textContent=l.left;row.appendChild(b)}const sc=document.createElement("div");sc.className="scroll";const span=document.createElement("span");span.textContent=l.text||"";sc.appendChild(span);row.appendChild(sc);if(l.badges&&l.right){const b=document.createElement("div");b.className="badge right";b.textContent=l.right;row.appendChild(b)}t.appendChild(row)})}
-try{const app=initializeApp(firebaseConfig);const db=getDatabase(app);onValue(ref(db,"scoreboard"),s=>render(s.val()),e=>console.error(e));}catch(e){console.error("Firebase config error",e)}
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBZ0sMcmTJr2FS8Aot-dx2CdObleZPR3Q4",
+  authDomain: "star-punjab-live-8e239.firebaseapp.com",
+  databaseURL: "https://star-punjab-live-8e239-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "star-punjab-live-8e239",
+  storageBucket: "star-punjab-live-8e239.firebasestorage.app",
+  messagingSenderId: "1021465716248",
+  appId: "1:1021465716248:web:4d921f3b1dcfe3ca18456d",
+  measurementId: "G-5E1ZTPLPQ2"
+};
+
+const app=initializeApp(firebaseConfig),db=getDatabase(app);
+const $=id=>document.getElementById(id);
+const fmt=s=>String(Math.floor((Number(s)||0)/60)).padStart(2,"0")+":"+String((Number(s)||0)%60).padStart(2,"0");
+function dots(id,arr){const host=$(id);host.innerHTML="";for(let i=0;i<11;i++){const d=document.createElement("i");d.className="dot "+(arr?.[i]==="G"?"g":arr?.[i]==="M"?"m":"");host.appendChild(d)}}
+onValue(ref(db,"scoreboard"),snap=>{const s=snap.val();if(!s)return;
+$("teamA").textContent=s.teamA||"TEAM A";$("teamB").textContent=s.teamB||"TEAM B";
+$("scoreA").textContent=s.scoreA??0;$("scoreB").textContent=s.scoreB??0;
+$("clock").textContent=fmt(s.clock);$("period").textContent=s.period||"1ST HALF";
+$("board").classList.toggle("hide",s.display?.board===false);
+$("penalty").classList.toggle("hide",s.display?.penalty===false);
+$("penNameA").textContent=s.teamA||"TEAM A";$("penNameB").textContent=s.teamB||"TEAM B";
+dots("dotsA",s.penaltiesA);dots("dotsB",s.penaltiesB);
+const ticker=$("ticker");ticker.innerHTML="";
+if(s.display?.ticker!==false)(s.lines||[]).forEach((l,i)=>{if(l.show===false||!l.text)return;
+const line=document.createElement("div");line.className="line";
+const left=document.createElement("div");left.className="badge";left.textContent=l.left||"LIVE";
+const scroll=document.createElement("div");scroll.className="scroll";const span=document.createElement("span");span.textContent=l.text;scroll.appendChild(span);
+const right=document.createElement("div");right.className="badge right";right.textContent=l.right||"STAR LIVE";
+line.append(left,scroll,right);ticker.appendChild(line);
+});
+},err=>console.error(err));
 </script></body></html>
