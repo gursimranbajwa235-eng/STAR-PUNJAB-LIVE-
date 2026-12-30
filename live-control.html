@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pa">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAR PUNJAB LIVE — Mobile Controller</title>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#10243d;--line:#294663;--cyan:#19d3e6;--gold:#ffcf45;--muted:#a9bfd4}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#06101f,#102b49);color:#f4f8ff;font:16px Arial,sans-serif}
+.wrap{max-width:920px;margin:auto;padding:18px}.brand{text-align:center;font-weight:900;letter-spacing:2px;color:var(--cyan);font-size:28px}.sub{text-align:center;color:#b6c9dc;margin:8px 0 20px}
+.card{background:#0e2138;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 8px 25px #0004}
+h2{font-size:19px;margin:0 0 14px;color:var(--gold)}label{display:block;color:#b9cce0;margin:8px 0 5px}
+input,select,button{font:inherit;border-radius:10px;border:1px solid #3a5875;padding:11px;background:#081a2d;color:white}
+input,select{width:100%}button{cursor:pointer;background:#12395a;font-weight:700}button.primary{background:var(--cyan);color:#041522;border:0}button.danger{background:#7c2632}button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.scorebox{display:flex;align-items:center;justify-content:center;gap:12px}.score{font-size:36px;font-weight:900;min-width:45px;text-align:center}.teamname{font-size:12px;color:var(--muted);text-align:center}.pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#173b5d;color:#9ff5ff;font-size:12px}
+.kickrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kickbox{border:1px solid var(--line);border-radius:12px;padding:12px}.kicks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.kick{padding:9px 0;text-align:center;font-size:13px}.kick.goal{background:#126b48}.kick.miss{background:#8b2937}.kick.pending{background:#173b5d}
+.lineitem{display:grid;grid-template-columns:70px 1fr 72px;gap:8px;align-items:center;margin:10px 0}.lineitem input[type=checkbox]{width:auto;transform:scale(1.25)}
+small,.hint{color:var(--muted);line-height:1.5}.status{margin:12px 0;padding:10px;border-radius:10px;background:#102c45;color:#c5e6f7}.hidden{display:none!important}
+@media(max-width:560px){.wrap{padding:12px}.grid{grid-template-columns:1fr}.kickrow{grid-template-columns:1fr}.brand{font-size:23px}.lineitem{grid-template-columns:55px 1fr 62px}.kicks{grid-template-columns:repeat(6,1fr)}}
+</style></head>
+<body><div class="wrap">
+<div class="brand">STAR PUNJAB LIVE</div><div class="sub">FOOTBALL SCOREBOARD • MOBILE CONTROL PANEL</div>
+<div id="status" class="status">Firebase ਨਾਲ ਕਨੈਕਟ ਹੋ ਰਿਹਾ ਹੈ…</div>
+<div class="card"><h2>ਮੈਚ ਦੀ ਜਾਣਕਾਰੀ</h2><div class="grid">
+<div><label>ਟੀਮ A ਦਾ ਨਾਮ</label><input id="teamA" maxlength="24" value="TEAM A"></div>
+<div><label>ਟੀਮ B ਦਾ ਨਾਮ</label><input id="teamB" maxlength="24" value="TEAM B"></div>
+</div><div class="row" style="margin-top:12px"><button id="saveNames" class="primary">ਟੀਮਾਂ ਦੇ ਨਾਮ ਸੇਵ ਕਰੋ</button><button id="resetAll" class="danger">ਸਾਰਾ ਸਕੋਰ ਰੀਸੈੱਟ</button></div></div>
+<div class="card"><h2>ਮੁੱਖ ਸਕੋਰਬੋਰਡ</h2><div class="grid">
+<div><div class="teamname" id="labelA">TEAM A</div><div class="scorebox"><button id="aMinus">−</button><div class="score" id="aScore">0</div><button id="aPlus" class="primary">+</button></div></div>
+<div><div class="teamname" id="labelB">TEAM B</div><div class="scorebox"><button id="bMinus">−</button><div class="score" id="bScore">0</div><button id="bPlus" class="primary">+</button></div></div>
+</div></div>
+<div class="card"><h2>ਮੈਚ ਟਾਈਮ</h2><div class="row"><div><div class="score" id="clock" style="font-size:32px">00:00</div><label>ਹਾਫ਼</label><select id="period"><option>1ST HALF</option><option>HALF TIME</option><option>2ND HALF</option><option>EXTRA TIME</option><option>FULL TIME</option></select></div><div class="row"><button id="startClock" class="primary">START</button><button id="pauseClock">PAUSE</button><button id="resetClock">RESET</button></div></div></div>
+<div class="card"><h2>11–11 ਪੈਨਲਟੀ ਕਿਕਾਂ</h2><div class="hint">ਹਰ ਕਿਕ 'ਤੇ ਟੈਪ ਕਰੋ: ਪਹਿਲੀ ਵਾਰ GOAL, ਦੂਜੀ ਵਾਰ MISS, ਤੀਜੀ ਵਾਰ ਖਾਲੀ।</div><div class="kickrow">
+<div class="kickbox"><b id="penNameA">TEAM A</b><div class="kicks" id="kicksA"></div><div class="pill" id="penScoreA">0 / 11</div></div>
+<div class="kickbox"><b id="penNameB">TEAM B</b><div class="kicks" id="kicksB"></div><div class="pill" id="penScoreB">0 / 11</div></div>
+</div><div class="row" style="margin-top:12px"><button id="resetPens">ਪੈਨਲਟੀ ਰੀਸੈੱਟ</button></div></div>
+<div class="card"><h2>ਹੇਠਾਂ 3 ਸਕਰੋਲ ਲਾਈਨਾਂ</h2><div class="hint">ਹਰ ਲਾਈਨ ਨੂੰ ਵੱਖਰੇ ਤੌਰ 'ਤੇ SHOW / HIDE ਕਰ ਸਕਦੇ ਹੋ। ਦੋਵੇਂ ਪਾਸੇ ਬੈਜ ਦਾ ਟੈਕਸਟ ਵੀ ਬਦਲੋ।</div>
+<div id="lines">
+<div class="lineitem"><input id="left1" value="LIVE"><input id="text1" placeholder="ਪਹਿਲੀ ਸਕਰੋਲ ਲਾਈਨ"><input id="right1" value="STAR LIVE"><input id="show1" type="checkbox" checked></div>
+<div class="lineitem"><input id="left2" value="UPDATE"><input id="text2" placeholder="ਦੂਜੀ ਸਕਰੋਲ ਲਾਈਨ"><input id="right2" value="STAR LIVE"><input id="show2" type="checkbox" checked></div>
+<div class="lineitem"><input id="left3" value="NEWS"><input id="text3" placeholder="ਤੀਜੀ ਸਕਰੋਲ ਲਾਈਨ"><input id="right3" value="STAR LIVE"><input id="show3" type="checkbox" checked></div>
+</div><button id="saveLines" class="primary" style="width:100%;margin-top:8px">ਸਕਰੋਲ ਲਾਈਨਾਂ ਸੇਵ ਕਰੋ</button></div>
+<div class="card"><h2>OBS ਵਿੱਚ ਦਿਖਾਉਣਾ / ਲੁਕਾਉਣਾ</h2><div class="grid">
+<label><input type="checkbox" id="showBoard" checked> ਸਕੋਰਬੋਰਡ SHOW / HIDE</label>
+<label><input type="checkbox" id="showPenalty" checked> ਪੈਨਲਟੀ SHOW / HIDE</label>
+<label><input type="checkbox" id="showTicker" checked> ਸਕਰੋਲ ਲਾਈਨਾਂ SHOW / HIDE</label>
+</div><button id="saveVisibility" class="primary" style="width:100%;margin-top:12px">Display ਸੈਟਿੰਗ ਸੇਵ ਕਰੋ</button></div>
+<div class="hint">OBS Browser Source URL: ਇਸੇ GitHub Pages ਦੇ live-overlay.html ਪੇਜ ਦਾ ਲਿੰਕ ਵਰਤੋ।</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBZ0sMcmTJr2FS8Aot-dx2CdObleZPR3Q4",
+  authDomain: "star-punjab-live-8e239.firebaseapp.com",
+  databaseURL: "https://star-punjab-live-8e239-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "star-punjab-live-8e239",
+  storageBucket: "star-punjab-live-8e239.firebasestorage.app",
+  messagingSenderId: "1021465716248",
+  appId: "1:1021465716248:web:4d921f3b1dcfe3ca18456d",
+  measurementId: "G-5E1ZTPLPQ2"
+};
+
+const $=id=>document.getElementById(id);
+const status=$("status");
+let db, root, state={}, seconds=0, timer=null, writing=false;
+const defaults={teamA:"TEAM A",teamB:"TEAM B",scoreA:0,scoreB:0,clock:0,period:"1ST HALF",running:false,
+ penaltiesA:Array(11).fill(""),penaltiesB:Array(11).fill(""),
+ lines:[{left:"LIVE",text:"",right:"STAR LIVE",show:true},{left:"UPDATE",text:"",right:"STAR LIVE",show:true},{left:"NEWS",text:"",right:"STAR LIVE",show:true}],
+ display:{board:true,penalty:true,ticker:true}};
+function showStatus(t,err=false){status.textContent=t;status.style.color=err?"#ff9b9b":"#c5e6f7"}
+function render(s){state=s||defaults;
+$("teamA").value=state.teamA||"TEAM A";$("teamB").value=state.teamB||"TEAM B";
+$("labelA").textContent=state.teamA||"TEAM A";$("labelB").textContent=state.teamB||"TEAM B";
+$("penNameA").textContent=state.teamA||"TEAM A";$("penNameB").textContent=state.teamB||"TEAM B";
+$("aScore").textContent=state.scoreA||0;$("bScore").textContent=state.scoreB||0;
+seconds=Number(state.clock)||0;$("clock").textContent=fmt(seconds);$("period").value=state.period||"1ST HALF";
+for(let n=1;n<=3;n++){const l=(state.lines||defaults.lines)[n-1]||defaults.lines[n-1];$("left"+n).value=l.left||"";$("text"+n).value=l.text||"";$("right"+n).value=l.right||"";$("show"+n).checked=l.show!==false}
+$("showBoard").checked=state.display?.board!==false;$("showPenalty").checked=state.display?.penalty!==false;$("showTicker").checked=state.display?.ticker!==false;
+drawKicks("A",state.penaltiesA||defaults.penaltiesA);drawKicks("B",state.penaltiesB||defaults.penaltiesB);
+}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function drawKicks(team,arr){const host=$("kicks"+team);host.innerHTML="";let goals=0;arr.forEach((v,i)=>{if(v==="G")goals++;const b=document.createElement("button");b.className="kick "+(v==="G"?"goal":v==="M"?"miss":"pending");b.textContent=(i+1)+(v==="G"?" ✓":v==="M"?" ✕":"");b.title="ਕਿਕ "+(i+1);b.onclick=()=>cycleKick(team,i);host.appendChild(b)});$("penScore"+team).textContent=goals+" / 11"}
+async function save(patch){if(!db)throw Error("Firebase ਤਿਆਰ ਨਹੀਂ");await update(root,patch)}
+async function cycleKick(team,i){const arr=[...(state["penalties"+team]||Array(11).fill(""))];arr[i]=arr[i]===""?"G":arr[i]==="G"?"M":"";await save({["penalties"+team]:arr})}
+$("saveNames").onclick=()=>save({teamA:$("teamA").value.trim()||"TEAM A",teamB:$("teamB").value.trim()||"TEAM B"}).catch(e=>showStatus(e.message,true));
+$("aPlus").onclick=()=>save({scoreA:(Number(state.scoreA)||0)+1});$("aMinus").onclick=()=>save({scoreA:Math.max(0,(Number(state.scoreA)||0)-1)});
+$("bPlus").onclick=()=>save({scoreB:(Number(state.scoreB)||0)+1});$("bMinus").onclick=()=>save({scoreB:Math.max(0,(Number(state.scoreB)||0)-1)});
+$("period").onchange=()=>save({period:$("period").value});
+$("startClock").onclick=async()=>{await save({running:true});if(!timer)timer=setInterval(()=>{seconds++;$("clock").textContent=fmt(seconds);save({clock:seconds}).catch(()=>{})},1000)};
+$("pauseClock").onclick=async()=>{if(timer){clearInterval(timer);timer=null}await save({running:false,clock:seconds})};
+$("resetClock").onclick=async()=>{if(timer){clearInterval(timer);timer=null}seconds=0;$("clock").textContent="00:00";await save({running:false,clock:0})};
+$("resetPens").onclick=()=>save({penaltiesA:Array(11).fill(""),penaltiesB:Array(11).fill("")});
+$("resetAll").onclick=async()=>{if(!confirm("ਸਾਰਾ ਮੈਚ ਸਕੋਰ ਰੀਸੈੱਟ ਕਰਨਾ ਹੈ?"))return;if(timer){clearInterval(timer);timer=null}seconds=0;await set(root,{...defaults,teamA:state.teamA||"TEAM A",teamB:state.teamB||"TEAM B"})};
+$("saveLines").onclick=()=>{const lines=[];for(let n=1;n<=3;n++)lines.push({left:$("left"+n).value,text:$("text"+n).value,right:$("right"+n).value,show:$("show"+n).checked});save({lines}).catch(e=>showStatus(e.message,true))};
+$("saveVisibility").onclick=()=>save({display:{board:$("showBoard").checked,penalty:$("showPenalty").checked,ticker:$("showTicker").checked}});
+try{
+ const app=initializeApp(firebaseConfig);db=getDatabase(app);root=ref(db,"scoreboard");
+ const auth=getAuth(app);
+ await signInAnonymously(auth);
+ onAuthStateChanged(auth,user=>{if(user)showStatus("Firebase ਕਨੈਕਟ ਹੋ ਗਿਆ ✓ — Anonymous ਕੰਟਰੋਲ ਚਾਲੂ");else showStatus("Firebase sign-in ਨਹੀਂ ਹੋਇਆ",true)});
+ onValue(root,snap=>{if(!snap.exists()){set(root,defaults).catch(e=>showStatus("Database write error: "+e.message,true));return}render(snap.val())},err=>showStatus("Database error: "+err.message,true));
+}catch(e){showStatus("Firebase Error: "+e.message,true);console.error(e)}
+</script></body></html>
